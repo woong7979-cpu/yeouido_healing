@@ -735,8 +735,8 @@ function buildVegetation(){
   scatter(fanPalm(),lists.fan[0]);scatter(tallTree(),lists.tall[0]);scatter(autumnTree(0xe3b02a),lists.gold[0]);scatter(autumnTree(0xc4422a),lists.pink[0]);
   const fl=[null,0xd6337a,0xf2b705,0xe8452c];lists.shrub.forEach((l,i)=>scatter(shrub(fl[i]),l,true,treeMat));
   // canopy shade into mask alpha
-  const c=document.createElement('canvas');c.width=c.height=MS;const g=c.getContext('2d');g.setTransform(MS/(2*MR),0,0,MS/(2*MR),MS/2,MS/2);g.filter='blur(3px)';g.fillStyle='rgba(255,255,255,.6)';W.trees.forEach(t=>{if(t.r<2)return;g.beginPath();g.arc(t.x-2,t.z+1.5,t.r,0,Math.PI*2);g.fill()});
-  const d=g.getImageData(0,0,MS,MS).data;for(let i=0;i<MS*MS;i++)maskData[i*4+3]=d[i*4];maskTex.needsUpdate=true;
+  const c=document.createElement('canvas');c.width=c.height=MS;const g=c.getContext('2d');g.setTransform(MS/(2*MR),0,0,MS/(2*MR),MS/2,MS/2);g.fillStyle='rgba(255,255,255,.6)';W.trees.forEach(t=>{if(t.r<2)return;g.beginPath();g.arc(t.x-2,t.z+1.5,t.r,0,Math.PI*2);g.fill()});
+  const c2=document.createElement('canvas');c2.width=c2.height=MS;const g2=c2.getContext('2d',{willReadFrequently:true});g2.filter='blur(3px)';g2.drawImage(c,0,0);const d=g2.getImageData(0,0,MS,MS).data;for(let i=0;i<MS*MS;i++)maskData[i*4+3]=d[i*4];maskTex.needsUpdate=true;
 }
 const RESERVED=[];const nearReserved=(x,z)=>RESERVED.some(r=>(r.x-x)**2+(r.z-z)**2<r.r*r.r);
 
@@ -1547,7 +1547,7 @@ function updateBoats(dt,t){const open=G.h>=9&&G.h<18.5;W.boats.forEach((b,i)=>{b
 W.spots=[];W.infos=[];W.interact=[];W.pickables=[];
 function findWalkable(x,z,maxR=40,ref){if(walkable(x,z,ref))return {x,z};for(let r=1;r<maxR;r+=1)for(let a=0;a<12;a++){const px=x+Math.cos(a/12*Math.PI*2)*r,pz=z+Math.sin(a/12*Math.PI*2)*r;if(walkable(px,pz,ref))return {x:px,z:pz}}return {x,z}}
 const onPathish=(x,z,strict)=>false;
-function frameTex(img){const c=document.createElement('canvas');c.width=1024;c.height=704;const g=c.getContext('2d');const s=Math.max(1024/img.width,704/img.height);g.drawImage(img,(1024-img.width*s)/2,(704-img.height*s)/2,img.width*s,img.height*s);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+const FTC={};function frameTex(img){const key=img.src;if(FTC[key])return FTC[key];const mob=window.LP_SAFE||(window.matchMedia&&matchMedia('(pointer:coarse)').matches);const W=mob?(window.LP_SAFE?256:512):1024,H=Math.round(W*.6875);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const s=Math.max(W/img.width,H/img.height);g.drawImage(img,(W-img.width*s)/2,(H-img.height*s)/2,img.width*s,img.height*s);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=mob?1:4;FTC[key]=t;return t}
 function buildSpots(){const wood=mat(0x6b4a2f,{roughness:.7});
   PH.forEach((sp,i)=>{const ref=sp.x>440?10:undefined;if(!sp.fixed){const w=findWalkable(sp.x,sp.z,40,ref);sp.x=w.x;sp.z=w.z}const face=Math.atan2(sp.lx-sp.x,sp.lz-sp.z)+Math.PI;sp.face=face;const y0=groundY(sp.x,sp.z,ref);
     const g=new THREE.Group();g.position.set(sp.x,y0,sp.z);g.rotation.y=face;if(!ref)COLLIDERS.push({x:sp.x,z:sp.z,hx:1.75,hz:.12,yaw:face});
